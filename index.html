@@ -1,0 +1,232 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Task Manager</title>
+    <style>
+        * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        }
+
+        body {
+        font-family: Arial, sans-serif;
+        background-color: #fff;
+        color: #333;
+        }
+
+        nav {
+        background-color: #f8dada;
+        padding: 10px 20px;
+        position: relative;
+        }
+
+        .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        }
+
+        .w1 {
+        font-size: 25px;
+        font-weight: bold;
+        color: #333;
+        }
+
+        .w3 {
+        display: none;
+        font-size: 26px;
+        cursor: pointer;
+        }
+
+        .w2 {
+        display: flex;
+        list-style: none;
+        gap: 20px;
+        background-color: #f8dada;
+        margin-top: 10px;
+        }
+
+        .w2 a {
+        color: rgb(0, 255, 170);
+        text-decoration: none;
+        }
+
+        .w4 {
+        font-size: 20px;
+        color: #333;
+        }
+
+        .w5 {
+        margin-top: 20px;
+        padding: 10px;
+        font-size: 24px;
+        color: #444;
+        text-align: center;
+        }
+
+        main.container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        }
+
+        form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background-color: #ffeaea;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="text"],
+        textarea {
+        padding: 10px 15px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        resize: vertical;
+        font-family: inherit;
+        }
+
+        textarea {
+        min-height: 100px;
+        }
+
+        button {
+        padding: 10px 20px;
+        background-color: #ff7f7f;
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+        background-color: #e76868;
+        }
+
+        .task-list {
+        margin-top: 30px;
+        }
+
+        .task-item {
+        background-color: #fff1f1;
+        border: 1px solid #ffd0d0;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        position: relative;
+        }
+
+        .task-item h3 {
+        margin-bottom: 5px;
+        font-size: 18px;
+        }
+
+        @media (max-width: 430px) {
+        .nav-container {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .w3 {
+            display: block;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+
+        .w2 {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            align-items: flex-start;
+            padding-top: 50px;
+        }
+
+        .w2.active {
+            display: flex;
+        }
+        }
+    </style>
+    </head>
+    <body>
+    <nav>
+        <div class="nav-container">
+        <div class="w1">Task Manager</div>
+        <div class="w3" onclick="menu()">☰</div>
+        <div class="w2" id="menuList">
+            <a class="w4" href="#">Home</a>
+            <a class="w4" href="#">Tasks</a>
+            <a class="w4" href="#">About</a>
+        </div>
+        </div>
+    </nav>
+
+    <h2 class="w5">Add New Task</h2>
+
+    <main class="container">
+        <form id="taskForm">
+        <input type="text" id="taskName" placeholder="Task Name" required />
+        <textarea id="taskDesc" placeholder="Task Description" required></textarea>
+        <button type="submit">Add Task</button>
+        </form>
+
+        <div class="task-list" id="taskList"></div>
+    </main>
+
+    <script>
+        function menu() {
+        document.getElementById('menuList').classList.toggle('active');
+        }
+
+        const taskForm = document.getElementById('taskForm');
+        const taskList = document.getElementById('taskList');
+
+        window.onload = function () {
+        loadTasks();
+        };
+
+        taskForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('taskName').value.trim();
+        const desc = document.getElementById('taskDesc').value.trim();
+
+        if (name && desc) {
+            const task = { name, desc };
+            saveTask(task);
+            taskForm.reset();
+            loadTasks(); 
+        }
+        });
+
+        function saveTask(task) {
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        tasks.push(task);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+        const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        taskList.innerHTML = '';
+
+        tasks.forEach((task) => {
+            const div = document.createElement('div');
+            div.className = 'task-item';
+            div.innerHTML = `
+            <h3>${task.name}</h3>
+            <p>${task.desc}</p>`;
+            taskList.appendChild(div);
+        });
+        }
+    </script>
+    </body>
+    </html>
